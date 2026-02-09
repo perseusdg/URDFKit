@@ -1,0 +1,91 @@
+name: URDFKitSample
+
+options:
+  bundleIdPrefix: com.urdfkit
+  deploymentTarget:
+    iOS: "18.0"
+    visionOS: "1.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+packages:
+  URDFKit:
+    path: ../
+
+targets:
+
+  # ── iOS App ────────────────────────────────────────────────────────
+  URDFKitSample-iOS:
+    type: application
+    platform: iOS
+    productName: URDFKitSample
+    sources:
+      - path: Shared
+        excludes:
+          - "Resources/**"
+      - path: iOSApp
+        excludes:
+          - "Info.plist"
+      - path: Shared/Resources
+        buildPhase: resources
+    info:
+      path: iOSApp/Info.plist
+    dependencies:
+      - package: URDFKit
+        product: URDFKitRealityKit
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.urdfkit.sample.ios
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        SWIFT_STRICT_CONCURRENCY: complete
+
+  # ── visionOS App ──────────────────────────────────────────────────
+  URDFKitSample-visionOS:
+    type: application
+    platform: visionOS
+    productName: URDFKitSample
+    sources:
+      - path: Shared
+        excludes:
+          - "Resources/**"
+      - path: visionOSApp
+        excludes:
+          - "Info.plist"
+          - "visionOS.entitlements"
+      - path: Shared/Resources
+        buildPhase: resources
+    info:
+      path: visionOSApp/Info.plist
+    entitlements:
+      path: visionOSApp/visionOS.entitlements
+    dependencies:
+      - package: URDFKit
+        product: URDFKitRealityKit
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.urdfkit.sample.visionos
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: complete
+
+schemes:
+  URDFKitSample-iOS:
+    build:
+      targets:
+        URDFKitSample-iOS: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+
+  URDFKitSample-visionOS:
+    build:
+      targets:
+        URDFKitSample-visionOS: all
+    run:
+      config: Debug
+    test:
+      config: Debug
