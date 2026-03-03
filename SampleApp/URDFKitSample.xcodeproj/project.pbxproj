@@ -27,6 +27,9 @@
 		91C4F01B23D154FBEDDF95CF /* RobotRealityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2614C9ECFAA2317684F3FD9 /* RobotRealityView.swift */; };
 		938359F00B2D00A56719E60C /* sample_robot.urdf in Resources */ = {isa = PBXBuildFile; fileRef = 8E3115D4519A9D10039B4425 /* sample_robot.urdf */; };
 		9FCD911869530C11BC3C1FCB /* sample_robot.urdf in Resources */ = {isa = PBXBuildFile; fileRef = 8E3115D4519A9D10039B4425 /* sample_robot.urdf */; };
+		AABB0002CCDD0002EEFF0002 /* widowx-ai in Resources */ = {isa = PBXBuildFile; fileRef = AABB0001CCDD0001EEFF0001 /* widowx-ai */; };
+		AABB0003CCDD0003EEFF0003 /* widowx-ai in Resources */ = {isa = PBXBuildFile; fileRef = AABB0001CCDD0001EEFF0001 /* widowx-ai */; };
+		AABB0004CCDD0004EEFF0004 /* widowx-ai in Resources */ = {isa = PBXBuildFile; fileRef = AABB0001CCDD0001EEFF0001 /* widowx-ai */; };
 		B5B1B2DDE0B8DD9BA47869E7 /* URDFKitRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = 40D33B3C5017183106E95FA1 /* URDFKitRealityKit */; };
 		EAF664C6971B4E0DB0B3A0B7 /* URDFKitSample_macOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C827AB857C745B1BE909FD7 /* URDFKitSample_macOSApp.swift */; };
 		EE3E84038AA860675730E878 /* RobotDocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = EABE1E98076A29320822565C /* RobotDocumentPicker.swift */; };
@@ -39,9 +42,10 @@
 		2C827AB857C745B1BE909FD7 /* URDFKitSample_macOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URDFKitSample_macOSApp.swift; sourceTree = "<group>"; };
 		31FA717D88AE490FB8EF6100 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		337FB87CF11B474CAAE19E68 /* URDFKitSample-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "URDFKitSample-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		64CB65B3BF95880BBD929E5B /* URDFKitSample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; name = URDFKitSample.app; path = "URDFKitSample-visionOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		64CB65B3BF95880BBD929E5B /* URDFKitSample-visionOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "URDFKitSample-visionOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		686FC2D20F3F6C26A8264154 /* swiftURDF */ = {isa = PBXFileReference; lastKnownFileType = folder; name = swiftURDF; path = ..; sourceTree = SOURCE_ROOT; };
 		8E3115D4519A9D10039B4425 /* sample_robot.urdf */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = sample_robot.urdf; sourceTree = "<group>"; };
+		AABB0001CCDD0001EEFF0001 /* widowx-ai */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "widowx-ai"; path = "../widowx-ai"; sourceTree = SOURCE_ROOT; };
 		AE3840AD5DFC3DFBE5A6D3AD /* JointControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JointControlsView.swift; sourceTree = "<group>"; };
 		B3DF8B00B3C706CBB36535B2 /* URDFKitSample_iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URDFKitSample_iOSApp.swift; sourceTree = "<group>"; };
 		BF3854248645130CBCD58179 /* URDFKitSample_visionOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URDFKitSample_visionOSApp.swift; sourceTree = "<group>"; };
@@ -111,7 +115,7 @@
 			isa = PBXGroup;
 			children = (
 				C9B75AD1CDC22B505FD5C1DA /* URDFKitSample-iOS.app */,
-				64CB65B3BF95880BBD929E5B /* URDFKitSample.app */,
+				64CB65B3BF95880BBD929E5B /* URDFKitSample-visionOS.app */,
 				337FB87CF11B474CAAE19E68 /* URDFKitSample-macOS.app */,
 			);
 			name = Products;
@@ -150,6 +154,7 @@
 			isa = PBXGroup;
 			children = (
 				8E3115D4519A9D10039B4425 /* sample_robot.urdf */,
+				AABB0001CCDD0001EEFF0001 /* widowx-ai */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -214,7 +219,7 @@
 				347B3448E742D6449476BB54 /* URDFKitRealityKit */,
 			);
 			productName = "URDFKitSample-visionOS";
-			productReference = 64CB65B3BF95880BBD929E5B /* URDFKitSample.app */;
+			productReference = 64CB65B3BF95880BBD929E5B /* URDFKitSample-visionOS.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -266,6 +271,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				938359F00B2D00A56719E60C /* sample_robot.urdf in Resources */,
+				AABB0002CCDD0002EEFF0002 /* widowx-ai in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,6 +280,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9FCD911869530C11BC3C1FCB /* sample_robot.urdf in Resources */,
+				AABB0003CCDD0003EEFF0003 /* widowx-ai in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -282,6 +289,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				77C5660FFBD847638C0AA88E /* sample_robot.urdf in Resources */,
+				AABB0004CCDD0004EEFF0004 /* widowx-ai in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,6 +422,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = visionOSApp/visionOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SX4SJEVFC7;
 				INFOPLIST_FILE = visionOSApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -552,6 +561,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = visionOSApp/visionOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SX4SJEVFC7;
 				INFOPLIST_FILE = visionOSApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

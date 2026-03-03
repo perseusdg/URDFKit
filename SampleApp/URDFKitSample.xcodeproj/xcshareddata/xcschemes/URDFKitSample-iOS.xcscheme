@@ -5,6 +5,24 @@
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES">
+      <PreActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Prepare Pinocchio"
+               scriptText = "set -euo pipefail&#10;&quot;${SRCROOT}/../URDFKitIKPinocchio/scripts/ensure-pinocchio-artifacts.sh&quot;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "963E046FAC97BAA16716C01A"
+                     BuildableName = "URDFKitSample-iOS.app"
+                     BlueprintName = "URDFKitSample-iOS"
+                     ReferencedContainer = "container:URDFKitSample.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"

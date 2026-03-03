@@ -10,6 +10,7 @@ enum URDFKitBench {
         var iterationsParse = 500
         var iterationsFK = 5_000
         var iterationsScene = 2_000
+        var iterationsIK = 5_000
         var urdfPath: String?
 
         var i = 0
@@ -23,6 +24,9 @@ enum URDFKitBench {
                 i += 2
             case "--scene":
                 iterationsScene = Int(args[safe: i + 1] ?? "") ?? iterationsScene
+                i += 2
+            case "--ik":
+                iterationsIK = Int(args[safe: i + 1] ?? "") ?? iterationsIK
                 i += 2
             case "--urdf":
                 urdfPath = args[safe: i + 1]
@@ -66,6 +70,24 @@ enum URDFKitBench {
             _ = buildSceneDescription(from: robot, index: index)
         }
 
+        let ikTimes: [Duration]
+        if let chain = try? makeIKBenchmarkChain(robot: robot, jointIndex: jointIndex) {
+            var q = chain.makeJointVector(from: positions)
+            let solver = try DampedLeastSquaresIKSolver(robot: robot, chain: chain, options: .visionOSRealtime)
+            let target = try makeIKTarget(robot: robot, chain: chain)
+
+            ikTimes = try measure(iterations: iterationsIK) {
+                let step = try solver.solveStep(
+                    currentQ: q,
+                    target: target,
+                    dt: 1.0 / 60.0
+                )
+                q = step.nextQ
+            }
+        } else {
+            ikTimes = []
+        }
+
         print("\nURDFKit Bench (macOS arm64 recommended)")
         if let urdfPath {
             print("URDF: \(urdfPath)")
@@ -76,6 +98,11 @@ enum URDFKitBench {
         printStats(name: "Parse", times: parseTimes)
         printStats(name: "ForwardKinematics", times: fkTimes)
         printStats(name: "SceneBuild", times: sceneTimes)
+        if !ikTimes.isEmpty {
+            printStats(name: "RealtimeIK", times: ikTimes)
+        } else {
+            print("RealtimeIK       unavailable (no suitable kinematic chain found)")
+        }
     }
 
     private static func printHelpAndExit() -> Never {
@@ -84,10 +111,10 @@ enum URDFKitBench {
             urdfkit-bench
 
             Usage:
-              urdfkit-bench [--urdf path] [--parse N] [--fk N] [--scene N]
+              urdfkit-bench [--urdf path] [--parse N] [--fk N] [--scene N] [--ik N]
 
             Defaults:
-              --parse 500   --fk 5000   --scene 2000
+              --parse 500   --fk 5000   --scene 2000   --ik 5000
 
             Notes:
               - Runs best on Apple Silicon (arm64).
@@ -134,6 +161,52 @@ enum URDFKitBench {
     private static func toMilliseconds(_ d: Duration) -> Double {
         let c = d.components
         return (Double(c.seconds) * 1_000.0) + (Double(c.attoseconds) / 1_000_000_000_000_000.0)
+    }
+
+    private static func makeIKBenchmarkChain(robot: RobotModel, jointIndex: JointIndex) throws -> IKChain {
+        let root = robot.rootLink
+        let endEffector: LinkID = robot.link(named: "ee_gripper_link")?.id ?? leafLinks(robot: robot).last ?? root
+
+        let preferred: [JointID]
+        let widowDefaults: [JointID] = ["joint_0", "joint_1", "joint_2", "joint_3", "joint_4", "joint_5"]
+        if Set(widowDefaults).isSubset(of: Set(robot.joints.map(\.id))) {
+            preferred = widowDefaults
+        } else {
+            preferred = Array(jointIndex.independent.prefix(6))
+        }
+
+        return try IKChainBuilder.makeChain(
+            robot: robot,
+            rootLinkID: root,
+            endEffectorLinkID: endEffector,
+            preferredActiveJointIDs: preferred,
+            options: .visionOSRealtime
+        )
+    }
+
+    private static func makeIKTarget(robot: RobotModel, chain: IKChain) throws -> IKTarget {
+        let fk = try ForwardKinematics(robot: robot)
+
+        var targetQ: [JointID: Double] = [:]
+        for (index, jointID) in chain.activeJointIDs.enumerated() {
+            let phase = Double(index + 1) * 0.25
+            if let limits = chain.positionLimits[index] {
+                let center = (limits.lowerBound + limits.upperBound) * 0.5
+                let radius = (limits.upperBound - limits.lowerBound) * 0.25
+                targetQ[jointID] = center + (sin(phase) * radius)
+            } else {
+                targetQ[jointID] = sin(phase)
+            }
+        }
+
+        let poses = try fk.linkPoses(jointPositionsByID: targetQ)
+        let targetPose = poses[chain.endEffectorLinkID] ?? .identity
+        return IKTarget(pose: targetPose)
+    }
+
+    private static func leafLinks(robot: RobotModel) -> [LinkID] {
+        let parentLinks = Set(robot.joints.map(\.parentLink))
+        return robot.links.map(\.id).filter { !parentLinks.contains($0) }
     }
 
     private static let embeddedURDF = """

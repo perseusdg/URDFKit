@@ -10,6 +10,7 @@ A modular Swift package for parsing, animating, and rendering robots described i
 - 🤖 **URDF parsing** — `Foundation.XMLParser`-based, no external dependencies
 - 🔗 **Mimic joints** — automatic dependent joint expansion with cycle detection
 - 📐 **Forward kinematics** — compute link poses from joint positions
+- 🎯 **Realtime inverse kinematics** — damped least-squares solver with joint limits + smoothing
 - 🗄️ **Mesh loading** — OBJ/STL via Apple Model I/O (no USDZ conversion)
 - 🎮 **RealityKit rendering** — builds Entity tree from parsed robot
 - 🧊 **Debug renderer** — boxes + axes for quick kinematics validation
@@ -19,10 +20,11 @@ A modular Swift package for parsing, animating, and rendering robots described i
 
 ### Open the SampleApp
 
-1. Open `SampleApp/URDFKitSample.xcodeproj` in Xcode
-2. Select the iOS, visionOS, or macOS scheme
-3. Build and run
-4. The app loads a bundled sample robot — use sliders to move joints
+1. `git submodule update --init --recursive`
+2. Open `SampleApp/URDFKitSample.xcodeproj` in Xcode
+3. Select the iOS, visionOS, or macOS scheme
+4. Build and run (Pinocchio artifacts auto-build when missing)
+5. The app loads a bundled sample robot — use sliders to move joints
 
 ### Run Tests
 
@@ -79,6 +81,7 @@ See [Docs/BACKENDS.md](Docs/BACKENDS.md) for how to pick individual modules.
 | `URDFKitRuntime` | Computation layer: kinematics + geometry primitives/mesh data |
 | `URDFKitRender` | Render-agnostic runtime + scene description + mesh IO + Model I/O importer |
 | `URDFKitRealityKit` | RealityKit renderers + convenience umbrella exports |
+| `URDFKitIKPinocchio` | Optional Pinocchio-style IK backend wrapper (native bridge hook + Swift fallback) |
 
 See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) for the full dependency graph.
 
@@ -87,6 +90,7 @@ See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) for the full dependency graph.
 - [ARCHITECTURE.md](Docs/ARCHITECTURE.md) — Module responsibilities and design rules
 - [URDF_SUPPORT_MATRIX.md](Docs/URDF_SUPPORT_MATRIX.md) — Supported URDF tags and formats
 - [BACKENDS.md](Docs/BACKENDS.md) — How to pick and add backends
+- [PINOCCHIO_BUILD.md](Docs/PINOCCHIO_BUILD.md) — Native Pinocchio build/setup (macOS + visionOS)
 
 ## License
 

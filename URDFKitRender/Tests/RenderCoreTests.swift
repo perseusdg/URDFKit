@@ -75,4 +75,22 @@ struct RenderCoreTests {
         #expect(runtime.independentJoints().first?.name == "joint1")
         #expect(runtime.mimicJoints().first?.name == "joint2_mimic")
     }
+
+    @Test("Bulk independent set and chain vector read")
+    func testBulkSetAndVectorRead() throws {
+        let runtime = try makeRuntime()
+        runtime.setIndependentJoints(["joint1": 0.75])
+
+        let chain = IKChain(
+            rootLinkID: "base_link",
+            endEffectorLinkID: "link2",
+            activeJointIDs: ["joint1"],
+            positionLimits: [nil],
+            velocityLimits: [1.0],
+            accelerationLimits: [1.0]
+        )
+        let vector = runtime.currentIndependentJointVector(for: chain)
+        #expect(vector.count == 1)
+        #expect(abs(vector[0] - 0.75) < epsilon)
+    }
 }

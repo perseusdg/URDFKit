@@ -52,6 +52,24 @@ public struct ModelIOMeshImporter: MeshImporter {
         )
     }
 
+    /// Returns the buffer map, raw pointer, and stride for a given buffer index, or nil if invalid.
+    private func bufferInfo(
+        _ mdlMesh: MDLMesh,
+        descriptor: MDLVertexDescriptor,
+        bufferIndex: Int
+    ) -> (map: MDLMeshBufferMap, ptr: UnsafeRawPointer, stride: Int)? {
+        let buffers = mdlMesh.vertexBuffers
+        guard bufferIndex < buffers.count else { return nil }
+        let layouts = descriptor.layouts as! [MDLVertexBufferLayout]
+        guard bufferIndex < layouts.count else { return nil }
+        let stride = layouts[bufferIndex].stride
+        guard stride > 0 else { return nil }
+        let buffer = buffers[bufferIndex]
+        guard buffer.length >= mdlMesh.vertexCount * stride else { return nil }
+        let map = buffer.map()
+        return (map, UnsafeRawPointer(map.bytes), stride)
+    }
+
     private func extractMesh(
         _ mdlMesh: MDLMesh,
         positions: inout [SIMD3<Float>],
@@ -64,9 +82,9 @@ public struct ModelIOMeshImporter: MeshImporter {
         // Generate normals if needed
         mdlMesh.addNormals(withAttributeNamed: MDLVertexAttributeNormal, creaseThreshold: 0.5)
 
-        guard let vertexBuffer = mdlMesh.vertexBuffers.first else { return }
-
         let vertexCount = mdlMesh.vertexCount
+        guard vertexCount > 0 else { return }
+
         let descriptor = mdlMesh.vertexDescriptor
         let baseVertexOffset = UInt32(positions.count)
 
@@ -75,27 +93,37 @@ public struct ModelIOMeshImporter: MeshImporter {
         let normalAttr = descriptor.attributeNamed(MDLVertexAttributeNormal)
         let uvAttr = descriptor.attributeNamed(MDLVertexAttributeTextureCoordinate)
 
-        let bufferMap = vertexBuffer.map()
-        let rawPtr = bufferMap.bytes
+        // Resolve per-attribute buffer info (attributes may live in different buffers after addNormals)
+        let posInfo: (map: MDLMeshBufferMap, ptr: UnsafeRawPointer, stride: Int)?
+        if let attr = positionAttr {
+            posInfo = bufferInfo(mdlMesh, descriptor: descriptor, bufferIndex: attr.bufferIndex)
+        } else { posInfo = nil }
 
-        let layouts = descriptor.layouts as! [MDLVertexBufferLayout]
-        let stride = layouts.first?.stride ?? 0
+        let normInfo: (map: MDLMeshBufferMap, ptr: UnsafeRawPointer, stride: Int)?
+        if let attr = normalAttr {
+            normInfo = bufferInfo(mdlMesh, descriptor: descriptor, bufferIndex: attr.bufferIndex)
+        } else { normInfo = nil }
 
-        guard stride > 0 else { return }
+        let uvInfo: (map: MDLMeshBufferMap, ptr: UnsafeRawPointer, stride: Int)?
+        if let attr = uvAttr {
+            uvInfo = bufferInfo(mdlMesh, descriptor: descriptor, bufferIndex: attr.bufferIndex)
+        } else { uvInfo = nil }
+
+        guard posInfo != nil else { return }
 
         for v in 0..<vertexCount {
-            let vertexPtr = rawPtr.advanced(by: v * stride)
-
             // Position
-            if let posAttr = positionAttr {
-                let posPtr = vertexPtr.advanced(by: posAttr.offset)
+            if let posAttr = positionAttr, let info = posInfo,
+               posAttr.offset + MemoryLayout<Float>.size * 3 <= info.stride {
+                let posPtr = info.ptr.advanced(by: v * info.stride + posAttr.offset)
                     .assumingMemoryBound(to: Float.self)
                 positions.append(SIMD3<Float>(posPtr[0], posPtr[1], posPtr[2]))
             }
 
             // Normal
-            if let nAttr = normalAttr {
-                let nPtr = vertexPtr.advanced(by: nAttr.offset)
+            if let nAttr = normalAttr, let info = normInfo,
+               nAttr.offset + MemoryLayout<Float>.size * 3 <= info.stride {
+                let nPtr = info.ptr.advanced(by: v * info.stride + nAttr.offset)
                     .assumingMemoryBound(to: Float.self)
                 normals.append(SIMD3<Float>(nPtr[0], nPtr[1], nPtr[2]))
                 hasNormals = true
@@ -104,8 +132,9 @@ public struct ModelIOMeshImporter: MeshImporter {
             }
 
             // UV
-            if let uvA = uvAttr {
-                let uvPtr = vertexPtr.advanced(by: uvA.offset)
+            if let uvA = uvAttr, let info = uvInfo,
+               uvA.offset + MemoryLayout<Float>.size * 2 <= info.stride {
+                let uvPtr = info.ptr.advanced(by: v * info.stride + uvA.offset)
                     .assumingMemoryBound(to: Float.self)
                 uvs.append(SIMD2<Float>(uvPtr[0], uvPtr[1]))
                 hasUVs = true

@@ -3,3 +3,4 @@
 @_exported import URDFKitCore
 @_exported import URDFKitRuntime
 @_exported import URDFKitRender
+@_exported import URDFKitIKPinocchio

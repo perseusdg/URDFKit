@@ -50,11 +50,27 @@ public final class RobotRuntime: @unchecked Sendable {
         }
     }
 
+    /// Set multiple independent joints atomically.
+    public func setIndependentJoints(_ values: [Joint.ID: Double]) {
+        lock.lock()
+        defer { lock.unlock() }
+        for (jointID, value) in values where jointIndex.independent.contains(jointID) {
+            independentPositions[jointID] = value
+        }
+    }
+
     /// Get current independent joint positions (copy).
     public func currentIndependentPositions() -> [Joint.ID: Double] {
         lock.lock()
         defer { lock.unlock() }
         return independentPositions
+    }
+
+    /// Get independent joint positions in IK chain order.
+    public func currentIndependentJointVector(for chain: IKChain) -> [Double] {
+        lock.lock()
+        defer { lock.unlock() }
+        return chain.activeJointIDs.map { independentPositions[$0] ?? 0.0 }
     }
 
     /// Get the full (expanded) joint positions, including mimic joints.

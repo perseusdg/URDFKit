@@ -9,6 +9,57 @@ struct JointControlsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let runtime = viewModel.runtime {
+                    Section {
+                        Toggle(
+                            "Enable Realtime IK",
+                            isOn: Binding(
+                                get: { viewModel.ikEnabled },
+                                set: { enabled in
+                                    if enabled {
+                                        viewModel.enableIK()
+                                    } else {
+                                        viewModel.disableIK()
+                                    }
+                                }
+                            )
+                        )
+
+                        if viewModel.ikEnabled {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Backend: \(viewModel.ikBackendLabel)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(
+                                    String(
+                                        format: "FPS: %.1f  Solve: %.2f ms  Iter: %d",
+                                        viewModel.ikFPS,
+                                        viewModel.ikMetrics.solveTimeMilliseconds,
+                                        viewModel.ikMetrics.iterations
+                                    )
+                                )
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                Text(
+                                    String(
+                                        format: "Error: %.1f mm  %.2f°%@",
+                                        viewModel.ikMetrics.positionErrorMeters * 1000.0,
+                                        viewModel.ikMetrics.orientationErrorRadians * 180.0 / .pi,
+                                        viewModel.ikMetrics.degraded ? "  (degraded mode)" : ""
+                                    )
+                                )
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(viewModel.ikMetrics.converged ? Color.secondary : Color.orange)
+                                Text("IK controls: drag = XY, pinch = depth, rotate = yaw")
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .padding(.top, 4)
+                        }
+                    } header: {
+                        Text("Realtime IK")
+                            .font(.headline)
+                    }
+
                     // Independent joint sliders
                     Section {
                         ForEach(runtime.independentJoints(), id: \.id) { joint in
@@ -24,6 +75,7 @@ struct JointControlsView: View {
                         Text("Independent Joints")
                             .font(.headline)
                     }
+                    .disabled(viewModel.ikEnabled)
 
                     // Mimic joints (read-only)
                     if !viewModel.mimicValues.isEmpty {
@@ -93,7 +145,7 @@ struct MimicJointRow: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
             if let mimic = joint.mimic {
-                Text("→ \(mimic.jointName)")
+                Text("→ \(mimic.jointName.rawValue)")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

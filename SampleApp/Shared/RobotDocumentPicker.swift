@@ -8,7 +8,7 @@ struct RobotDocumentPicker: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Button("Load Bundled Sample") {
+            Button("Load WidowX-AI") {
                 viewModel.loadBundledSample()
             }
 

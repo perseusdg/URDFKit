@@ -6,6 +6,24 @@
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES"
       runPostActionsOnFailure = "NO">
+      <PreActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Prepare Pinocchio"
+               scriptText = "set -euo pipefail&#10;&quot;${SRCROOT}/../URDFKitIKPinocchio/scripts/ensure-pinocchio-artifacts.sh&quot;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "91FF4A794DA543F5B6BFFCB7"
+                     BuildableName = "URDFKitSample-macOS.app"
+                     BlueprintName = "URDFKitSample-macOS"
+                     ReferencedContainer = "container:URDFKitSample.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -91,4 +109,3 @@
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
-
